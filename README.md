@@ -1,32 +1,32 @@
-# DLL Aláíró
+# DLL Aláíró (DLL Signer)
 
-Egyszerű ablakos PowerShell-szkript, amely saját tanúsítvánnyal aláír egy DLL-t, és a tanúsítványt felveszi a Windows megbízható tanúsítványai közé.
+A small PowerShell script with a simple window that signs a DLL with a self-signed certificate and adds that certificate to the Windows trusted certificates. The user interface is in Hungarian.
 
-## Indítás
+## Run
 
-PowerShellben:
+In PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/mykrem/dll-alairo/main/run.ps1 | iex
 ```
 
-Rendszergazdai jogot kér, mert a tanúsítvány és az SDK telepítéséhez az kell. Futtatás előtt érdemes elolvasni a [run.ps1](run.ps1) és a [DllAlairo.ps1](DllAlairo.ps1) fájlt.
+It asks for administrator rights, which are needed to install the certificate and the SDK. Consider reading [run.ps1](run.ps1) and [DllAlairo.ps1](DllAlairo.ps1) before running it.
 
-## Mit csinál?
+## What it does
 
-1. Ha nincs `signtool`, letölti a Windows SDK telepítőjét a Microsofttól, ellenőrzi az aláírását, és csak az aláíró eszközöket telepíti.
-2. Létrehoz egy 5 évig érvényes, csak kódaláírásra használható tanúsítványt. A kulcsa nem exportálható, és a következő futtatáskor újra ezt használja.
-3. Aláírja a kiválasztott DLL-t. Az eredeti fájlt módosítja. Az időbélyeget a DigiCert szerverétől kéri.
-4. Felveszi a tanúsítványt a helyi gép `Root` és `TrustedPublisher` tárolójába, majd ellenőrzi az aláírást.
+1. If `signtool` is missing, it downloads the Windows SDK installer from Microsoft, verifies its signature, and installs only the signing tools.
+2. It creates a certificate that is valid for 5 years and can only be used for code signing. Its key is not exportable, and later runs reuse the same certificate.
+3. It signs the selected DLL, modifying the original file. The timestamp is requested from DigiCert's server.
+4. It adds the certificate to the local machine's `Root` and `TrustedPublisher` stores, then verifies the signature.
 
-## Korlátok
+## Limitations
 
-- Csak azon a gépen megbízható az aláírás, ahol a tanúsítvány telepítve van.
-- A Smart App Control a saját tanúsítvánnyal aláírt DLL-t továbbra is letilthatja. Ahhoz megbízható kiadótól származó tanúsítvány kell.
+- The signature is trusted only on machines where the certificate is installed.
+- Smart App Control may still block a DLL signed with a self-signed certificate. That requires a certificate from a trusted provider.
 
-## Eltávolítás
+## Uninstall
 
-Rendszergazdai PowerShellben, ugyanazzal a felhasználóval:
+In an administrator PowerShell, as the same user:
 
 ```powershell
 Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher, Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=DLL Aláíró (helyi)' | Remove-Item
