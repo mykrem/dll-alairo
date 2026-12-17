@@ -57,15 +57,16 @@ function Install-Sdk {
 
 function Get-SigningCertificate {
     $cert = Get-ChildItem Cert:\CurrentUser\My |
-        Where-Object { $_.Subject -eq "CN=$CertName" -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date).AddDays(30) } |
+        Where-Object { $_.Subject -eq "CN=$CertName" -and $_.HasPrivateKey -and $_.NotAfter.Year -ge 2999 } |
         Sort-Object NotAfter -Descending | Select-Object -First 1
     if ($cert) { Write-Log "Meglévő tanúsítvány használata: $($cert.Thumbprint)"; return $cert }
 
+    # Gyakorlatilag lejárat nélküli; a signtool a 3000 utáni lejáratot már nem fogadja el.
     # Csak kódaláírásra jó, nem hitelesíthet weboldalt vagy más tanúsítványt; a kulcsa nem exportálható.
     $cert = New-SelfSignedCertificate -Subject "CN=$CertName" -FriendlyName $CertName -Type Custom `
         -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 3072 -KeyExportPolicy NonExportable `
         -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}ca=false' `
-        -NotAfter (Get-Date).AddYears(5) -CertStoreLocation Cert:\CurrentUser\My
+        -NotAfter ([datetime]"2999-12-30") -CertStoreLocation Cert:\CurrentUser\My
     Write-Log "Új tanúsítvány létrehozva: $($cert.Thumbprint)"
     $cert
 }
@@ -91,7 +92,7 @@ function Add-Signature([string]$Tool, [string]$Dll, [string]$Thumbprint) {
     if ($script:SignToolExit -ne 0) {
         throw 'Az aláírás nem sikerült. Lehet, hogy a fájl írásvédett, vagy egy program éppen használja.'
     }
-    Write-Log 'Figyelem: időbélyeg nélkül az aláírás csak a tanúsítvány lejártáig érvényes.'
+    Write-Log 'Időbélyeg nélkül aláírva. A tanúsítvány nem jár le, így az aláírás is érvényes marad.'
 }
 
 function Add-TrustedCertificate($Cert) {

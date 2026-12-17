@@ -15,7 +15,7 @@ It asks for administrator rights, which are needed to install the certificate an
 ## What it does
 
 1. If `signtool` is missing, it downloads the Windows SDK installer from Microsoft, verifies its signature, and installs only the signing tools.
-2. It creates a certificate that is valid for 5 years and can only be used for code signing. Its key is not exportable, and later runs reuse the same certificate.
+2. It creates a certificate that effectively never expires (valid until 2999) and can only be used for code signing. Its key is not exportable, and later runs reuse the same certificate. A 5-year certificate made by an earlier version is not reused; a new one is created.
 3. It signs the selected DLL, modifying the original file. The timestamp is requested from DigiCert's server.
 4. It adds the certificate to the local machine's `Root` and `TrustedPublisher` stores, then verifies the signature.
 
