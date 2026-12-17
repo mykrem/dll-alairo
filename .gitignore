@@ -1,0 +1,6 @@
+*
+!.gitignore
+!.gitattributes
+!README.md
+!run.ps1
+!DllAlairo.ps1
